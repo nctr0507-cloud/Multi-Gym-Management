@@ -1,0 +1,16 @@
+  modules                    # CHỨA LOGIC XỬ LÝ NGHỆP VỤ (19 BẢNG SQL)                  
+auth                   # Nhóm: users, roles, user_roles, user_profiles
+
+gyms                   # Nhóm: gyms, gym_managers, gym_trainers
+
+memberships            # Nhóm: packages, memberships
+
+pt-training            # Nhóm: pt_registrations, pt_appointments, workout_plans
+
+health-progress        # Nhóm: body_measurements
+
+facilities             # Nhóm: equipments, gym_reports
+
+billing                # Nhóm: payments, promotions
+
+system                 # Nhóm: audit_logs, notifications
