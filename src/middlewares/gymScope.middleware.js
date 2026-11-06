@@ -1,0 +1,1 @@
+//# Đảm bảo Manager/Trainer chỉ lấy data của Gym họ quản lý
