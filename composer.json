@@ -1,0 +1,14 @@
+{
+    "name": "multigym/app",
+    "description": "Multi-Gym Management Platform",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
