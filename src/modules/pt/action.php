@@ -51,7 +51,7 @@ try {
         }
         flash('success', 'Đã đặt lịch.');
     } elseif ($act === 'cancel') {
-        $u = $pdo->prepare("UPDATE pt_appointments SET status = 'cancelled' WHERE id = ? AND customer_id = ? AND status = 'scheduled' AND appointment_date >= CURDATE()");
+        $u = $pdo->prepare("UPDATE pt_appointments SET status = 'cancelled_by_customer' WHERE id = ? AND customer_id = ? AND status = 'scheduled' AND appointment_date >= CURDATE()");
         $u->execute([(int)($_POST['appointment_id'] ?? 0), $user['id']]);
         flash($u->rowCount() ? 'success' : 'error', $u->rowCount() ? 'Đã hủy lịch.' : 'Không thể hủy buổi này.');
     } elseif ($act === 'rate') {

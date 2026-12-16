@@ -44,9 +44,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);   // chống session fixation
             $_SESSION['uid'] = (int)$u['id'];
             audit_log((int)$u['id'], 'LOGIN', ['login' => $ident]);
-                       session_regenerate_id(true);
-            $_SESSION['uid'] = (int)$u['id'];
-            audit_log((int)$u['id'], 'LOGIN', ['login' => $ident]);
 
             // current_user() cache bằng static nên chưa dùng được; tự lấy roles
             $rs = db()->prepare(
@@ -69,7 +66,7 @@ page_start('Đăng nhập');
 ?>
 <div class="card">
   <h1>Đăng nhập</h1>
-  <?php if ($error): ?><div class="msg error" role="alert"><?= e($error) ?></div><?php endif; ?>
+  <?php if ($error): ?><div id="login-error" class="msg error" role="alert"><?= e($error) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <label for="login">Email hoặc số điện thoại</label>
@@ -78,7 +75,25 @@ page_start('Đăng nhập');
     <input id="password" name="password" type="password" required autocomplete="current-password">
     <button type="submit">Đăng nhập</button>
   </form>
-  <p class="sub">Chưa có tài khoản? <a href="register.php">Đăng ký hội viên</a></p>
+  <p class="sub">Chưa có tài khoản? <a href="<?= e(base_url('/modules/gyms/index.php')) ?>">Chọn gói tập</a></p>
   <p class="sub">Là huấn luyện viên? <a href="<?= e(base_url('/modules/pt/signup.php')) ?>">Đăng ký làm PT</a></p>
 </div>
+<?php if ($error): ?>
+<style>
+  #login-error { transition: opacity .3s ease; }
+  #login-error.is-hiding { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    #login-error { transition: none; }
+  }
+</style>
+<script>
+  (() => {
+    const message = document.getElementById('login-error');
+    window.setTimeout(() => {
+      message.classList.add('is-hiding');
+      window.setTimeout(() => message.remove(), 300);
+    }, 5000);
+  })();
+</script>
+<?php endif; ?>
 <?php page_end();

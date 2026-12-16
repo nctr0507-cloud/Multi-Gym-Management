@@ -44,7 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$ck->fetchColumn()) {
             flash('error', 'Người này chưa có vai trò manager.');
         } else {
-            $pdo->prepare("INSERT INTO gym_managers (user_id, gym_id, status) VALUES (?, ?, 'active')")->execute([$uid, $gymId]);
+            $pdo->prepare(
+                "INSERT INTO gym_managers (user_id, gym_id, status) VALUES (?, ?, 'active')
+                 ON DUPLICATE KEY UPDATE status = 'active', assigned_at = CURRENT_TIMESTAMP"
+            )->execute([$uid, $gymId]);
             audit_log((int)$admin['id'], 'MANAGER_ASSIGN', ['user_id' => $uid, 'gym_id' => $gymId]);
             flash('success', 'Đã gán Manager vào Gym.');
         }

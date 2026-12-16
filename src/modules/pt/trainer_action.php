@@ -37,7 +37,7 @@ try {
         $pdo->prepare("UPDATE pt_registrations SET status = 'completed' WHERE id = ? AND remaining_sessions = 0")
             ->execute([$a['pt_registration_id']]);
     } else {
-        $pdo->prepare("UPDATE pt_appointments SET status = 'cancelled', session_notes = ? WHERE id = ?")
+        $pdo->prepare("UPDATE pt_appointments SET status = 'cancelled_by_trainer', session_notes = ? WHERE id = ?")
             ->execute([$notes ?: null, $apptId]);
     }
     $pdo->commit();

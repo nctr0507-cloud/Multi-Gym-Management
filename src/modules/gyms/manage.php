@@ -28,8 +28,14 @@ $one = function (string $sql, array $a) use ($pdo) {
     $s = $pdo->prepare($sql); $s->execute($a); return $s->fetchColumn();
 };
 $members  = (int)$one("SELECT COUNT(DISTINCT user_id) FROM memberships WHERE gym_id = ? AND status = 'active' AND end_date >= CURDATE()", [$gymId]);
-$revMonth = (float)$one("SELECT COALESCE(SUM(price_paid),0) FROM memberships WHERE gym_id = ? AND start_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')", [$gymId]);
-$revTotal = (float)$one("SELECT COALESCE(SUM(price_paid),0) FROM memberships WHERE gym_id = ?", [$gymId]);
+$revMonth = (float)$one(
+    "SELECT COALESCE(SUM(amount),0) FROM payments
+      WHERE gym_id = ? AND payment_status = 'completed' AND payment_method <> 'demo'
+        AND paid_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        AND paid_at < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')",
+    [$gymId]
+);
+$revTotal = (float)$one("SELECT COALESCE(SUM(amount),0) FROM payments WHERE gym_id = ? AND payment_status = 'completed' AND payment_method <> 'demo'", [$gymId]);
 $trainers = (int)$one("SELECT COUNT(*) FROM gym_trainers WHERE gym_id = ? AND status = 'active'", [$gymId]);
 
 $st = $pdo->prepare(
