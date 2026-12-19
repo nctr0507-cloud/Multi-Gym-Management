@@ -2,9 +2,75 @@
 declare(strict_types=1);
 require __DIR__ . '/../../config/bootstrap.php';
 
-if ($user = current_user()) {
-    redirect(home_by_role($user));
+if ($cu = current_user()) {
+    redirect(home_by_role($cu));
 }
 
-flash('error', 'Tài khoản hội viên được tạo sau khi thanh toán demo. Hãy chọn Gym và gói tập trước.');
-redirect(base_url('/modules/gyms/index.php'));
+$pdo = db();
+$errors = [];
+$old = ['full_name' => '', 'email' => '', 'phone' => ''];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $old = [
+        'full_name' => trim((string)($_POST['full_name'] ?? '')),
+        'email'     => strtolower(trim((string)($_POST['email'] ?? ''))),
+        'phone'     => normalize_phone((string)($_POST['phone'] ?? '')),
+    ];
+    $password = (string)($_POST['password'] ?? '');
+    $confirm  = (string)($_POST['password_confirm'] ?? '');
+
+    if (mb_strlen($old['full_name']) < 2 || mb_strlen($old['full_name']) > 150) $errors[] = 'Họ và tên cần từ 2 đến 150 ký tự.';
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 255) $errors[] = 'Email chưa đúng định dạng.';
+    if ($old['phone'] !== '' && !preg_match('/^0\d{9}$/', $old['phone'])) $errors[] = 'Số điện thoại cần 10 chữ số, ví dụ 0905123456.';
+    if (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password))
+        $errors[] = 'Mật khẩu cần 8–72 ký tự, gồm cả chữ và số.';
+    if ($password !== $confirm) $errors[] = 'Mật khẩu nhập lại chưa khớp.';
+
+    $phone = $old['phone'] !== '' ? $old['phone'] : null;
+    if (!$errors) {
+        $d = $pdo->prepare('SELECT 1 FROM users WHERE email = ? OR (phone IS NOT NULL AND phone = ?)');
+        $d->execute([$old['email'], $phone]);
+        if ($d->fetchColumn()) $errors[] = 'Email hoặc số điện thoại đã được đăng ký. Hãy đăng nhập.';
+    }
+
+    if (!$errors) {
+        $otp = (string)random_int(100000, 999999);
+        $_SESSION['pending_user'] = [
+            'full_name' => $old['full_name'], 'email' => $old['email'], 'phone' => $phone,
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'otp_hash' => password_hash($otp, PASSWORD_DEFAULT),
+            'expires_at' => time() + 300, 'tries' => 0,
+        ];
+        if (send_otp_email($old['email'], $otp)) {
+            flash('success', 'Mã OTP đã được gửi về email của bạn.');
+            redirect(base_url('/modules/auth/verify_otp.php'));
+        }
+        unset($_SESSION['pending_user']);
+        $errors[] = 'Không thể gửi email OTP. Kiểm tra lại cấu hình email.';
+    }
+}
+
+page_start('Đăng ký hội viên');
+?>
+<div class="card">
+  <h1>Đăng ký hội viên</h1>
+  <?php foreach ($errors as $er): ?><div class="msg error" role="alert"><?= e($er) ?></div><?php endforeach; ?>
+  <form method="post" novalidate>
+    <?= csrf_field() ?>
+    <label for="full_name">Họ và tên</label>
+    <input id="full_name" name="full_name" required value="<?= e($old['full_name']) ?>">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required value="<?= e($old['email']) ?>">
+    <label for="phone">Số điện thoại (không bắt buộc)</label>
+    <input id="phone" name="phone" type="tel" value="<?= e($old['phone']) ?>">
+    <label for="password">Mật khẩu</label>
+    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+    <label for="password_confirm">Nhập lại mật khẩu</label>
+    <input id="password_confirm" name="password_confirm" type="password" required autocomplete="new-password">
+    <button type="submit">Nhận mã OTP qua Email</button>
+  </form>
+  <p class="sub">Đã có tài khoản? <a href="<?= e(base_url('/modules/auth/login.php')) ?>">Đăng nhập</a></p>
+  <p class="sub">Là huấn luyện viên? <a href="<?= e(base_url('/modules/pt/signup.php')) ?>">Đăng ký làm PT</a></p>
+</div>
+<?php page_end();

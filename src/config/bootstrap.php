@@ -524,7 +524,7 @@ function nav_bar(): string
             . $L('Đăng xuất', '/modules/auth/logout.php');
     } else {
         $h .= '<span class="sp"></span>' . $L('Đăng nhập', '/modules/auth/login.php')
-            . $L('Chọn gói', '/modules/gyms/index.php');
+    . $L('Đăng ký', '/modules/auth/register.php');
     }
     
     return $h . '</div></div>';

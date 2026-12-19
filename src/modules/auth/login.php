@@ -75,7 +75,8 @@ page_start('Đăng nhập');
     <input id="password" name="password" type="password" required autocomplete="current-password">
     <button type="submit">Đăng nhập</button>
   </form>
-  <p class="sub">Chưa có tài khoản? <a href="<?= e(base_url('/modules/gyms/index.php')) ?>">Chọn gói tập</a></p>
+ <p class="sub">Chưa có tài khoản?
+  <a href="<?= e(base_url('/modules/auth/register.php')) ?>">Đăng ký hội viên</a>
   <p class="sub">Là huấn luyện viên? <a href="<?= e(base_url('/modules/pt/signup.php')) ?>">Đăng ký làm PT</a></p>
 </div>
 <?php if ($error): ?>
