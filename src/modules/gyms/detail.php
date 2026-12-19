@@ -61,10 +61,10 @@ page_start($gym['name'], true);
           <form method="post" action="<?= e(base_url('/modules/memberships/register.php')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="package_id" value="<?= (int)$p['id'] ?>">
-            <button style="margin:0;padding:6px">Đăng ký</button>
+            <button style="margin:0;padding:6px">Mua gói</button>
           </form>
         <?php elseif (!$user): ?>
-          <a href="<?= e(base_url('/modules/auth/login.php?next=' . urlencode('/modules/gyms/detail.php?id=' . $id))) ?>">Đăng nhập để đăng ký</a>
+          <a class="btn" href="<?= e(base_url('/modules/memberships/register.php?package_id=' . (int)$p['id'])) ?>">Mua gói này</a>
         <?php endif; ?>
       </td>
     </tr>

@@ -33,7 +33,7 @@ page_start('Trang chủ', true);
   <?php if ($u): ?>
     <a class="btn" href="<?= e(home_by_role($u)) ?>">Vào trang của tôi</a>
   <?php else: ?>
-    <a class="btn" href="<?= e(base_url('/modules/auth/register.php')) ?>">Đăng ký hội viên</a>
+    <a class="btn" href="<?= e(base_url('/modules/gyms/index.php')) ?>">Chọn gói tập</a>
     <a class="btn" href="<?= e(base_url('/modules/pt/signup.php')) ?>">Tôi là PT</a>
   <?php endif; ?>
 </div>
