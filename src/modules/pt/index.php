@@ -12,7 +12,8 @@ $st = $pdo->prepare(
 );
 $st->execute([$user['id']]);
 $mems = $st->fetchAll();
-
+usort($mems, fn($a, $b) => strcmp($b['end_date'], $a['end_date']));
+$mems = array_values(array_reduce($mems, function ($c, $m) { $c[$m['gym_id']] ??= $m; return $c; }, []));
 $tst = $pdo->prepare(
   "SELECT gt.id AS gym_trainer_id, gt.specialization, gt.bio, gt.hourly_rate, gt.rating, p.full_name
      FROM gym_trainers gt JOIN user_profiles p ON p.user_id = gt.user_id

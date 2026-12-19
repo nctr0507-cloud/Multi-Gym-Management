@@ -30,7 +30,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit_log((int)$admin['id'], 'USER_ROLE', ['user_id' => $uid, 'role' => $role]);
             flash('success', 'Đã đổi vai trò.');
         }
+          } elseif ($act === 'make_trainer') {
+        $gymId = (int)($_POST['gym_id'] ?? 0);
+        $ck = $pdo->prepare("SELECT 1 FROM gyms WHERE id = ? AND status = 'active'");
+        $ck->execute([$gymId]);
+        if (!$ck->fetchColumn()) {
+            flash('error', 'Hãy chọn một phòng gym hợp lệ.');
+        } else {
+            try {
+                $pdo->beginTransaction();
+                // GIỮ vai trò hiện có, chỉ thêm 'trainer' nếu chưa có
+                $pdo->prepare("INSERT IGNORE INTO user_roles (user_id, role_id)
+                               SELECT ?, id FROM roles WHERE name = 'trainer'")->execute([$uid]);
+
+                $has = $pdo->prepare('SELECT id FROM gym_trainers WHERE user_id = ? AND gym_id = ?');
+                $has->execute([$uid, $gymId]);
+                if ($gtId = $has->fetchColumn()) {
+                    $pdo->prepare("UPDATE gym_trainers SET status = 'active' WHERE id = ?")->execute([$gtId]);
+                } else {
+                    $pdo->prepare("INSERT INTO gym_trainers (gym_id, user_id, status) VALUES (?, ?, 'active')")
+                        ->execute([$gymId, $uid]);
+                }
+                $pdo->commit();
+                audit_log((int)$admin['id'], 'MAKE_TRAINER', ['user_id' => $uid, 'gym_id' => $gymId]);
+                flash('success', 'Đã cấp quyền PT.');
+            } catch (Throwable $ex) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                error_log($ex->getMessage());
+                flash('error', 'Không cấp được quyền PT.');
+            }
+        }
     }
+        
+      
     redirect($self . '?q=' . urlencode((string)($_GET['q'] ?? '')));
 }
 
@@ -49,7 +81,7 @@ if ($q !== '') {
 $st = $pdo->prepare($sql . " GROUP BY u.id ORDER BY u.id DESC LIMIT 100");
 $st->execute($args);
 $users = $st->fetchAll();
-
+$gymList = $pdo->query("SELECT id, name FROM gyms WHERE status = 'active' ORDER BY name")->fetchAll();
 page_start('Người dùng', true);
 ?>
 <div class="card">
@@ -78,6 +110,16 @@ page_start('Người dùng', true);
           <?php else: ?>
             <button name="action" value="unlock" style="margin:4px 0;padding:4px 10px;width:auto">Mở khóa</button>
           <?php endif; ?>
+        </form>
+
+        <form method="post" style="margin-top:8px">
+          <?= csrf_field() ?><input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
+          <select name="gym_id" style="padding:6px">
+            <?php foreach ($gymList as $g): ?>
+              <option value="<?= (int)$g['id'] ?>"><?= e($g['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <button name="action" value="make_trainer" style="margin:4px 0;padding:4px 10px;width:auto">Cấp quyền PT</button>
         </form>
         <?php endif; ?>
       </td>

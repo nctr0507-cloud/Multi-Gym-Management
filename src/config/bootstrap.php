@@ -256,49 +256,143 @@ function can_manage_gym(array $user, int $gymId): bool
 function theme_css(): string
 {
     return <<<'CSS'
-:root{--ink:#0a0a0a;--soft:#f3f3f3;--line:#d0d0d0;--mut:#6b6b6b}
+:root{
+  --bg:#07070a;--bg2:#101015;--card:#14141a;--line:#26262e;--ink:#f4f4f6;--mut:#8d8d98;
+  --acc:#d4ff3a;--acc2:#b6e019;--r:20px;
+  --glow:0 0 0 1px rgba(212,255,58,.35),0 12px 40px rgba(212,255,58,.12)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.55 "Helvetica Neue",Arial,system-ui,sans-serif}
-a{color:var(--ink)}
-.topbar{background:#000;color:#fff;position:sticky;top:0;z-index:10}
-.topbar .in{max-width:1100px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-.brand{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff!important;text-decoration:none;margin-right:8px}
-.topbar a{color:#cfcfcf;text-decoration:none;font-size:14px}
-.topbar a:hover{color:#fff;text-decoration:underline}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.65 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+  background:
+   radial-gradient(900px 500px at 12% -5%,rgba(212,255,58,.10),transparent 60%),
+   radial-gradient(800px 500px at 100% 10%,rgba(120,120,255,.08),transparent 60%),
+   var(--bg)}
+a{color:var(--acc);text-underline-offset:3px}
+a:hover{color:#fff}
+::selection{background:var(--acc);color:#000}
+
+/* ===== Menu ===== */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(7,7,10,.72);
+  backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1120px;margin:auto;padding:12px 22px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.brand{font-weight:900;font-size:17px;letter-spacing:.24em;text-transform:uppercase;color:#fff!important;
+  text-decoration:none!important;margin-right:20px}
+.brand::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);
+  margin-right:10px;box-shadow:0 0 14px var(--acc)}
+.topbar a{color:#a8a8b3;text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;
+  transition:.18s;display:inline-flex;align-items:center}
+.topbar a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.topbar a.on{background:var(--acc);color:#000;font-weight:700}
 .sp{flex:1}
-.badge{background:#fff;color:#000;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700;margin-left:4px}
-main{margin:28px auto 40px;padding:0 16px}main.wide{max-width:980px}main.narrow{max-width:460px}
-.card{background:#fff;border:1px solid #000;border-radius:4px;padding:24px;margin-bottom:16px}
-h1{margin:0 0 14px;font-size:28px;letter-spacing:-.01em}h2{margin:0 0 10px;font-size:18px}
-label{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-input,select,textarea{width:100%;padding:10px;border:1px solid #000;border-radius:3px;background:#fff;color:#000;font:inherit}
-textarea{min-height:90px}
-button,.btn{margin-top:16px;width:100%;padding:11px;border:1px solid #000;border-radius:3px;background:#000;color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}
-.btn{display:inline-block;width:auto;text-decoration:none;padding:9px 18px;margin:0 6px 6px 0}
-button:hover,.btn:hover{background:#fff;color:#000}
-button[style*="b3261e"]{background:#fff!important;color:#000;border:1px dashed #000}
-.msg{border:1px solid #000;border-left:8px solid #000;padding:10px 14px;margin-bottom:14px;background:#fff}
-.msg.error{background:#000;color:#fff}
-.chip{display:inline-block;border:1px solid #000;border-radius:20px;padding:0 10px;font-size:12px;margin:0 4px 4px 0;background:#fff}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{text-transform:uppercase;font-size:12px;letter-spacing:.05em}
-.mut{color:var(--mut);font-size:14px}.sub{margin-top:14px;font-size:14px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.stat b{font-size:34px;display:block;line-height:1.1}
-.hero{background:#000;color:#fff;padding:54px 32px;border-radius:4px;margin-bottom:16px}
-.hero h1{font-size:40px;color:#fff}.hero p{color:#cfcfcf;max-width:560px}
-.hero .btn{background:#fff;color:#000;border-color:#fff}.hero .btn:hover{background:#000;color:#fff}
-.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px}
-.bars div{flex:1;background:#000;color:#fff;font-size:11px;text-align:center;min-width:18px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.img{display:block;width:100%;height:180px;object-fit:cover;border:1px solid #000;border-radius:3px;transition:filter .2s}
-.img:hover{filter:none}
-.img.ph{display:flex;align-items:center;justify-content:center;background:#e6e6e6;color:#666;font-size:42px;font-weight:800}
-.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #000;flex:none}
-.avatar.ph{display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font-size:26px;filter:none}
+.badge{background:var(--acc);color:#000;border-radius:999px;padding:0 7px;font-size:11px;font-weight:800;margin-left:6px;line-height:18px}
+.topbar a.on .badge{background:#000;color:var(--acc)}
+
+/* ===== Bố cục ===== */
+main{margin:40px auto 60px;padding:0 22px}
+main.wide{max-width:1000px}main.narrow{max-width:480px}
+.card{position:relative;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:var(--r);padding:30px;margin-bottom:20px;transition:.25s;animation:rise .6s both}
+.card:hover{border-color:rgba(212,255,58,.4);box-shadow:var(--glow);transform:translateY(-3px)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}
+h1{margin:0 0 18px;font-size:clamp(30px,4.5vw,44px);line-height:1.08;letter-spacing:-.035em;font-weight:900}
+h2{margin:0 0 10px;font-size:20px;letter-spacing:-.01em;font-weight:800;color:#fff}
+p{margin:.45em 0}
+
+/* ===== Form ===== */
+label{display:block;margin:18px 0 7px;font-size:11px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.14em;color:var(--mut)}
+input,select,textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;
+  background:#0b0b10;color:#fff;font:inherit;transition:.18s}
+input:hover,select:hover,textarea:hover{border-color:#3a3a45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(212,255,58,.14)}
+select option{background:#14141a;color:#fff}
+input[type=checkbox]{width:auto;accent-color:var(--acc)}
+input[type=date],input[type=time]{color-scheme:dark}
+textarea{min-height:100px;resize:vertical}
+::placeholder{color:#5c5c68}
+
+/* ===== Nút ===== */
+button,.btn{margin-top:20px;width:100%;padding:14px 22px;border:0;border-radius:999px;
+  background:var(--acc);color:#000;font:800 15px/1.2 inherit;font-family:inherit;letter-spacing:.01em;cursor:pointer;
+  transition:.18s;position:relative}
+.btn{display:inline-block;width:auto;text-decoration:none!important;padding:12px 26px;margin:0 10px 10px 0;text-align:center}
+button:hover,.btn:hover{background:#fff;color:#000;transform:translateY(-2px);box-shadow:0 10px 28px rgba(212,255,58,.3)}
+button:active,.btn:active{transform:scale(.97)}
+button[style*="b3261e"]{background:transparent!important;color:#ff6b6b;border:1.5px solid #ff6b6b}
+button[style*="b3261e"]:hover{background:#ff6b6b!important;color:#000}
+button[style*="background:#fff"]{background:transparent!important;color:#fff;border:1.5px solid #3a3a45}
+button[style*="background:#fff"]:hover{border-color:var(--acc);color:var(--acc)}
+
+/* ===== Thông báo, nhãn ===== */
+.msg{border-radius:14px;padding:14px 18px;margin-bottom:18px;background:rgba(212,255,58,.08);
+  border:1px solid rgba(212,255,58,.35);color:var(--acc);animation:rise .4s both}
+.msg.error{background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.45);color:#ff8a8a}
+.chip{display:inline-block;border:1px solid rgba(212,255,58,.5);color:var(--acc);border-radius:999px;
+  padding:1px 12px;font-size:12px;font-weight:700;margin:0 5px 5px 0;background:rgba(212,255,58,.07);vertical-align:middle}
+
+/* ===== Bảng ===== */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:800}
+tr:last-child td{border-bottom:0}
+table tr:hover td{background:rgba(255,255,255,.025)}
+.mut{color:var(--mut);font-size:14px}
+.sub{margin-top:18px;font-size:14px;text-align:center;color:var(--mut)}
+
+/* ===== Thống kê, hero ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:20px}
+.grid .card{margin:0}
+.stat b{font-size:56px;display:block;line-height:1;letter-spacing:-.05em;font-weight:900;
+  background:linear-gradient(180deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:90px 48px;margin-bottom:24px;
+  border:1px solid var(--line);
+  background:radial-gradient(700px 360px at 90% 0,rgba(212,255,58,.22),transparent 65%),
+   linear-gradient(135deg,#15151b,#0a0a0e)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(500px 300px at 85% 10%,#000,transparent 75%);
+  -webkit-mask-image:radial-gradient(500px 300px at 85% 10%,#000,transparent 75%)}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(36px,7vw,72px);max-width:760px;color:#fff;margin-bottom:18px;letter-spacing:-.045em}
+.hero p{color:#b4b4bf;max-width:540px;font-size:18px}
+.hero .btn{margin-top:26px}
+.hero .btn+.btn{background:transparent;color:#fff;border:1.5px solid #3a3a45}
+.hero .btn+.btn:hover{border-color:var(--acc);color:var(--acc);box-shadow:none}
+
+/* ===== Ảnh ===== */
+.img{display:block;width:100%;height:200px;object-fit:cover;border-radius:16px;border:1px solid var(--line);
+  filter:grayscale(1) contrast(1.1) brightness(.85);transition:.4s}
+.card:hover .img,.img:hover{filter:none;transform:scale(1.015)}
+.img.ph{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a22,#0e0e13);
+  color:var(--acc);font-size:46px;font-weight:900;filter:none}
 .banner{height:130px}
-.media{display:flex;gap:16px;align-items:center}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:30px}
+.avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);
+  box-shadow:0 0 0 4px rgba(212,255,58,.12);filter:grayscale(1);flex:none;transition:.3s}
+.card:hover .avatar{filter:none}
+.avatar.ph{display:flex;align-items:center;justify-content:center;background:var(--acc);color:#000;font-size:30px;font-weight:900;filter:none}
+.media{display:flex;gap:18px;align-items:center}
+
+/* ===== Biểu đồ, lưới 2 cột ===== */
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
+.bars div{flex:1;background:linear-gradient(180deg,var(--acc),#3d4d00);color:#000;font-size:11px;font-weight:800;
+  text-align:center;min-width:20px;border-radius:10px 10px 0 0;padding-top:5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.actions .btn,.actions button{margin:0;width:auto;padding:12px 26px}
+footer{text-align:center;color:#55555f;font-size:13px;padding:40px 20px 50px}
+
+/* ===== Mobile ===== */
+@media(max-width:720px){
+  main{margin-top:22px}.card{padding:22px}.hero{padding:56px 26px}
+  .row2{grid-template-columns:1fr}.topbar .in{padding:10px 14px}
+  .brand{width:100%;margin:2px 0 6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 CSS;
 }
 
@@ -413,7 +507,7 @@ function nav_bar(): string
     ];
 
     $brandHref = $u ? home_by_role($u) : '/index.php';
-    $h = '<div class="topbar"><div class="in"><a class="brand" href="' . e(base_url($brandHref)) . '">Multigym</a>';
+    $h = '<div class="topbar"><div class="in">' . logo_full();
     foreach ($menus[$role] as $t => $p) {
         $h .= $L($t, $p);
     }
@@ -441,6 +535,9 @@ function page_start(string $title, bool $wide = false): void
     $f = flash_pull();
     echo '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+              . '<link rel="preconnect" href="https://fonts.googleapis.com">'
+       . '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+       . '<link rel="icon" href="data:image/svg+xml,' . rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#0a0a0a"/><rect x="2" y="2" width="44" height="44" fill="none" stroke="#c9a96a" stroke-width="3"/><path d="M10 35V13l8 11 8-11v22" stroke="#c9a96a" stroke-width="4" fill="none"/></svg>') . '">'
        . '<title>' . e($title) . ' – Multigym</title><style>' . theme_css() . '</style></head><body>'
        . nav_bar() . '<main class="' . ($wide ? 'wide' : 'narrow') . '">';
     if ($f) {
@@ -450,7 +547,8 @@ function page_start(string $title, bool $wide = false): void
 
 function page_end(): void
 {
-    echo '</main><footer>© Multigym Management</footer></body></html>';
+    echo '</main><footer><div style="display:flex;justify-content:center;margin-bottom:14px">' . logo_full()
+   . '</div>© ' . date('Y') . ' Multigym Management</footer></body></html>';
 }
 
 /* ---------- Gửi Email OTP bằng PHPMailer ---------- */
@@ -563,4 +661,19 @@ function img_tag(?string $url, string $alt = '', string $class = 'img'): string
     }
     return '<img class="' . e($class) . '" src="' . e($url) . '" alt="' . e($alt) . '" loading="lazy" referrerpolicy="no-referrer"'
          . ' onerror="this.outerHTML=\'<div class=&quot;' . e($class) . ' ph&quot;></div>\'">';
+}
+/** Logo Multigym dạng SVG. $size = chiều cao ô vuông (px). */
+function logo_mark(int $size = 44): string
+{
+    return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+         . '<rect x="1.5" y="1.5" width="45" height="45" stroke="#c9a96a" stroke-width="2.5"/>'
+         . '<path d="M9 35V13l8 11 8-11v22" stroke="#c9a96a" stroke-width="3.2" stroke-linejoin="miter" fill="none"/>'
+         . '<path d="M40 17.5c-1.8-2.3-4.4-3.5-7.2-3.5-5.2 0-8.8 3.9-8.8 9.5s3.6 9.5 8.8 9.5c2.9 0 5.4-1.2 7.2-3.4V24h-7" stroke="#c9a96a" stroke-width="3.2" stroke-linejoin="miter" fill="none"/>'
+         . '</svg>';
+}
+
+function logo_full(): string
+{
+    return '<a class="logo" href="' . e(base_url('/index.php')) . '">' . logo_mark(42)
+         . '<span class="logo-t"><b>MULTIGYM</b><i></i></span></a>';
 }

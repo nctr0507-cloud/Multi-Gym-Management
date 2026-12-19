@@ -23,15 +23,25 @@ page_start('Gói tập của tôi', true);
 
   <?php foreach ($list as $m): $active = $m['status'] === 'active' && (int)$m['days_left'] >= 0; ?>
     <div class="card">
-      <label style="margin:0;text-transform:none;float:right">
-        <input type="checkbox" name="ids[]" value="<?= (int)$m['id'] ?>" class="pick" style="width:auto"> Chọn
-      </label>
+      <?php if (!$active): ?>
+  <label style="margin:0;text-transform:none;float:right">
+    <input type="checkbox" name="ids[]" value="<?= (int)$m['id'] ?>" class="pick" style="width:auto"> Chọn
+  </label>
+<?php endif; ?>
       <h2><?= e($m['gym_name']) ?> <span class="chip"><?= $active ? 'Đang hiệu lực' : e($m['status']) ?></span></h2>
       <p><?= e($m['package_name'] ?? '') ?> · <?= e($m['membership_code']) ?></p>
       <p class="mut"><?= e($m['start_date']) ?> → <?= e($m['end_date']) ?> · <?= money($m['price_paid']) ?>
         <?php if ($active): ?> · <strong>còn <?= (int)$m['days_left'] ?> ngày</strong><?php endif; ?></p>
-      <a class="btn" href="<?= e(base_url('/modules/gyms/detail.php?id=' . (int)$m['gym_id'])) ?>"><?= $active ? 'Gia hạn' : 'Đăng ký lại' ?></a>
-    </div>
+   
+   <div class="actions">
+  <a class="btn" href="<?= e(base_url('/modules/gyms/detail.php?id=' . (int)$m['gym_id'])) ?>"><?= $active ? 'Gia hạn' : 'Đăng ký lại' ?></a>
+  <?php if ($active): ?>
+    <button type="submit" formaction="cancel.php" name="ids[]" value="<?= (int)$m['id'] ?>"
+            formnovalidate onclick="return confirm('Hủy gói này?')"
+            style="background:#b3261e">Hủy gói</button>
+  <?php endif; ?>
+</div>
+</div>
   <?php endforeach; ?>
 </form>
 <script>
